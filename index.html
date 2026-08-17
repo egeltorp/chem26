@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b3a5c">
+<title>Kemi – tentaträning</title>
+<style>
+:root{
+  --bg:#f7f8fa;
+  --card:#ffffff;
+  --ink:#15181d;
+  --muted:#5a6270;
+  --line:#dfe3ea;
+  --accent:#1b3a5c;
+  --accent-soft:#e8eef5;
+  --ok:#1a6b43;
+  --ok-soft:#e4f2ea;
+  --no:#9c2a20;
+  --no-soft:#fbe9e7;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171c; --card:#1c2027; --ink:#eceef1; --muted:#a2abb8; --line:#2c323b;
+    --accent:#8fb6dc; --accent-soft:#232c37;
+    --ok:#6fce9f; --ok-soft:#1c2a22; --no:#f09a90; --no-soft:#2c1e1c;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:17px; line-height:1.5;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 64px}
+
+/* Header + tabs */
+header{
+  position:sticky;top:0;z-index:10;background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top);
+}
+.title{max-width:640px;margin:0 auto;padding:10px 14px 6px;font-size:15px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+nav{max-width:640px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:9px 14px;border-radius:999px;font-size:15px;font-family:inherit;cursor:pointer;
+}
+nav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){nav button[aria-selected="true"]{color:#101319}}
+
+/* Category chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+.chips button{
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+  padding:7px 11px;border-radius:999px;font-size:14px;font-family:inherit;cursor:pointer;
+}
+.chips button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* Status row */
+.status{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin:6px 2px 8px}
+.status button{background:none;border:none;color:var(--accent);font-size:14px;font-family:inherit;padding:4px;cursor:pointer;text-decoration:underline}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.bar span{display:block;height:100%;background:var(--accent);width:0}
+
+/* Card */
+.qcard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 18px;text-align:center;
+}
+.label{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px}
+.q{font-size:24px;line-height:1.35;font-weight:600;margin:0}
+.a{
+  font-size:23px;line-height:1.4;margin:16px 0 0;padding-top:16px;border-top:1px dashed var(--line);
+  color:var(--accent);font-weight:600;
+}
+.hint{font-size:14px;color:var(--muted);margin-top:10px}
+/* Chemical formulas get textbook typography */
+.chem{font-family:Georgia,"Times New Roman",serif}
+sub{font-size:.68em;line-height:0}
+sup{font-size:.68em;line-height:0}
+
+/* Buttons */
+.btn{
+  display:block;width:100%;margin-top:10px;padding:15px;border-radius:var(--radius);
+  border:1px solid var(--accent);background:var(--accent);color:#fff;
+  font-size:17px;font-family:inherit;font-weight:600;cursor:pointer;
+}
+@media (prefers-color-scheme: dark){.btn{color:#101319}}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+.btn.good{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.btn.bad{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+
+/* Multiple choice */
+.opt{
+  display:block;width:100%;margin-top:10px;padding:14px 16px;text-align:left;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:var(--radius);font-size:17px;font-family:inherit;cursor:pointer;
+}
+.opt.correct{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.wrong{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.opt:disabled{cursor:default}
+
+/* Input */
+input[type=text]{
+  width:100%;margin-top:12px;padding:15px;font-size:19px;font-family:Georgia,serif;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);
+}
+input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:var(--radius);font-size:17px}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.verdict.no{background:var(--no-soft);color:var(--no)}
+
+/* Facts */
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
+summary{padding:15px 16px;font-weight:600;cursor:pointer;font-size:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--muted);font-weight:400}
+details[open] summary::after{content:"–"}
+.inner{padding:0 16px 16px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.f{font-family:Georgia,serif;font-size:16px;white-space:nowrap}
+h3{font-size:15px;margin:18px 0 4px;color:var(--accent)}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 6px 6px 0;font-size:15px;margin:10px 0}
+ul{padding-left:20px;margin:8px 0}
+li{margin-bottom:5px;font-size:15px}
+p{font-size:15px}
+.done{text-align:center;padding:34px 16px}
+.done h2{font-size:22px;margin:0 0 6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">KEMI – TENTATRÄNING</div>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-mode="kort" aria-selected="true">Kort</button>
+    <button role="tab" data-mode="flerval" aria-selected="false">Flerval</button>
+    <button role="tab" data-mode="skriv" aria-selected="false">Skriv</button>
+    <button role="tab" data-mode="salt" aria-selected="false">Salter</button>
+    <button role="tab" data-mode="fakta" aria-selected="false">Fakta</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div id="chips" class="chips"></div>
+  <div id="app"></div>
+
+  <div id="fakta" hidden>
+
+  <details open>
+    <summary>Måste-molekyler, syror och baser</summary>
+    <div class="inner">
+      <table>
+        <tr><th>Namn</th><th>Formel</th></tr>
+        <tr><td>vatten</td><td class="f">H<sub>2</sub>O</td></tr>
+        <tr><td>vätgas</td><td class="f">H<sub>2</sub></td></tr>
+        <tr><td>kvävgas</td><td class="f">N<sub>2</sub></td></tr>
+        <tr><td>syrgas</td><td class="f">O<sub>2</sub></td></tr>
+        <tr><td>klorgas</td><td class="f">Cl<sub>2</sub></td></tr>
+        <tr><td>koldioxid</td><td class="f">CO<sub>2</sub></td></tr>
+        <tr><td>metan</td><td class="f">CH<sub>4</sub></td></tr>
+        <tr><td>ammoniak (bas)</td><td class="f">NH<sub>3</sub></td></tr>
+        <tr><td>väteperoxid</td><td class="f">H<sub>2</sub>O<sub>2</sub></td></tr>
+      </table>
+      <h3>Syror</h3>
+      <table>
+        <tr><td>salpetersyra</td><td class="f">HNO<sub>3</sub></td></tr>
+        <tr><td>saltsyra / väteklorid</td><td class="f">HCl</td></tr>
+        <tr><td>svavelsyra</td><td class="f">H<sub>2</sub>SO<sub>4</sub></td></tr>
+        <tr><td>kolsyra</td><td class="f">H<sub>2</sub>CO<sub>3</sub></td></tr>
+        <tr><td>ättiksyra</td><td class="f">CH<sub>3</sub>COOH</td></tr>
+        <tr><td>fosforsyra</td><td class="f">H<sub>3</sub>PO<sub>4</sub></td></tr>
+        <tr><td>svavelsyrlighet</td><td class="f">H<sub>2</sub>SO<sub>3</sub></td></tr>
+        <tr><td>salpetersyrlighet</td><td class="f">HNO<sub>2</sub></td></tr>
+      </table>
+      <h3>Baser</h3>
+      <table>
+        <tr><td>natriumhydroxid</td><td class="f">NaOH</td></tr>
+        <tr><td>kaliumhydroxid</td><td class="f">KOH</td></tr>
+        <tr><td>kalciumhydroxid</td><td class="f">Ca(OH)<sub>2</sub></td></tr>
+        <tr><td>ammoniak</td><td class="f">NH<sub>3</sub></td></tr>
+      </table>
+      <div class="note">Syra–syrlighet: <b>-syra</b> har fler syreatomer än <b>-syrlighet</b>. HNO<sub>3</sub> salpetersyra → NO<sub>3</sub><sup>−</sup> nitrat; HNO<sub>2</sub> salpetersyrlighet → NO<sub>2</sub><sup>−</sup> nitrit.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Grupperna i periodiska systemet</summary>
+    <div class="inner">
+      <table>
+        <tr><th>Grupp</th><th>Namn</th><th>Grundämnen</th><th>Jon</th></tr>
+        <tr><td>1</td><td>alkalimetaller</td><td class="f">Li Na K Rb Cs Fr</td><td class="f">+</td></tr>
+        <tr><td>2</td><td>alkaliska jordartsmetaller</td><td class="f">Be Mg Ca Sr Ba Ra</td><td class="f">2+</td></tr>
+        <tr><td>16</td><td>kalkogener</td><td class="f">O S Se Te</td><td class="f">2−</td></tr>
+        <tr><td>17</td><td>halogener</td><td class="f">F Cl Br I At</td><td class="f">−</td></tr>
+        <tr><td>18</td><td>ädelgaser</td><td class="f">He Ne Ar Kr Xe Rn</td><td>bildar ej joner</td></tr>
+      </table>
+      <div class="note">Väte (H) står i grupp 1 men är <b>inte</b> en alkalimetall.</div>
+      <h3>Tvåatomiga grundämnen</h3>
+      <p class="chem">H<sub>2</sub>, N<sub>2</sub>, O<sub>2</sub>, F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub>, I<sub>2</sub></p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Grundämnen – namn och beteckning</summary>
+    <div class="inner">
+      <table>
+        <tr><td>väte</td><td class="f">H</td><td>klor</td><td class="f">Cl</td></tr>
+        <tr><td>helium</td><td class="f">He</td><td>argon</td><td class="f">Ar</td></tr>
+        <tr><td>litium</td><td class="f">Li</td><td>kalium</td><td class="f">K</td></tr>
+        <tr><td>beryllium</td><td class="f">Be</td><td>kalcium</td><td class="f">Ca</td></tr>
+        <tr><td>bor</td><td class="f">B</td><td>krom</td><td class="f">Cr</td></tr>
+        <tr><td>kol</td><td class="f">C</td><td>mangan</td><td class="f">Mn</td></tr>
+        <tr><td>kväve</td><td class="f">N</td><td>järn</td><td class="f">Fe</td></tr>
+        <tr><td>syre</td><td class="f">O</td><td>nickel</td><td class="f">Ni</td></tr>
+        <tr><td>fluor</td><td class="f">F</td><td>koppar</td><td class="f">Cu</td></tr>
+        <tr><td>neon</td><td class="f">Ne</td><td>zink</td><td class="f">Zn</td></tr>
+        <tr><td>natrium</td><td class="f">Na</td><td>brom</td><td class="f">Br</td></tr>
+        <tr><td>magnesium</td><td class="f">Mg</td><td>silver</td><td class="f">Ag</td></tr>
+        <tr><td>aluminium</td><td class="f">Al</td><td>tenn</td><td class="f">Sn</td></tr>
+        <tr><td>kisel</td><td class="f">Si</td><td>jod</td><td class="f">I</td></tr>
+        <tr><td>fosfor</td><td class="f">P</td><td>barium</td><td class="f">Ba</td></tr>
+        <tr><td>svavel</td><td class="f">S</td><td>guld</td><td class="f">Au</td></tr>
+        <tr><td>titan</td><td class="f">Ti</td><td>kvicksilver</td><td class="f">Hg</td></tr>
+        <tr><td>kobolt</td><td class="f">Co</td><td>bly</td><td class="f">Pb</td></tr>
+      </table>
+      <div class="note">Latinska fällor: Na natrium, K kalium, Fe järn, Cu koppar, Ag silver, Sn tenn, Au guld, Hg kvicksilver, Pb bly.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Joner – namn och formel</summary>
+    <div class="inner">
+      <h3>Elementarjoner (grupp 1, 2, 17)</h3>
+      <table>
+        <tr><td>litiumjon</td><td class="f">Li<sup>+</sup></td><td>berylliumjon</td><td class="f">Be<sup>2+</sup></td></tr>
+        <tr><td>natriumjon</td><td class="f">Na<sup>+</sup></td><td>magnesiumjon</td><td class="f">Mg<sup>2+</sup></td></tr>
+        <tr><td>kaliumjon</td><td class="f">K<sup>+</sup></td><td>kalciumjon</td><td class="f">Ca<sup>2+</sup></td></tr>
+        <tr><td>rubidiumjon</td><td class="f">Rb<sup>+</sup></td><td>strontiumjon</td><td class="f">Sr<sup>2+</sup></td></tr>
+        <tr><td>cesiumjon</td><td class="f">Cs<sup>+</sup></td><td>bariumjon</td><td class="f">Ba<sup>2+</sup></td></tr>
+        <tr><td>fluoridjon</td><td class="f">F<sup>−</sup></td><td>bromidjon</td><td class="f">Br<sup>−</sup></td></tr>
+        <tr><td>kloridjon</td><td class="f">Cl<sup>−</sup></td><td>jodidjon</td><td class="f">I<sup>−</sup></td></tr>
+      </table>
+      <h3>Sammansatta joner</h3>
+      <table>
+        <tr><td>nitrat</td><td class="f">NO<sub>3</sub><sup>−</sup></td><td>nitrit</td><td class="f">NO<sub>2</sub><sup>−</sup></td></tr>
+        <tr><td>sulfat</td><td class="f">SO<sub>4</sub><sup>2−</sup></td><td>sulfit</td><td class="f">SO<sub>3</sub><sup>2−</sup></td></tr>
+        <tr><td>karbonat</td><td class="f">CO<sub>3</sub><sup>2−</sup></td><td>fosfat</td><td class="f">PO<sub>4</sub><sup>3−</sup></td></tr>
+        <tr><td>hydroxid</td><td class="f">OH<sup>−</sup></td><td>permanganat</td><td class="f">MnO<sub>4</sub><sup>−</sup></td></tr>
+        <tr><td>oxonium</td><td class="f">H<sub>3</sub>O<sup>+</sup></td><td>ammonium</td><td class="f">NH<sub>4</sub><sup>+</sup></td></tr>
+        <tr><td>oxid</td><td class="f">O<sup>2−</sup></td><td>sulfid</td><td class="f">S<sup>2−</sup></td></tr>
+      </table>
+      <h3>Protonerade former</h3>
+      <table>
+        <tr><td>vätesulfat</td><td class="f">HSO<sub>4</sub><sup>−</sup></td></tr>
+        <tr><td>vätesulfit</td><td class="f">HSO<sub>3</sub><sup>−</sup></td></tr>
+        <tr><td>vätekarbonat</td><td class="f">HCO<sub>3</sub><sup>−</sup></td></tr>
+        <tr><td>vätefosfat</td><td class="f">HPO<sub>4</sub><sup>2−</sup></td></tr>
+        <tr><td>divätefosfat</td><td class="f">H<sub>2</sub>PO<sub>4</sub><sup>−</sup></td></tr>
+      </table>
+      <div class="note">En H<sup>+</sup> tar bort en minusladdning: SO<sub>4</sub><sup>2−</sup> + H<sup>+</sup> → HSO<sub>4</sub><sup>−</sup>.</div>
+      <h3>Oxidationstal i romerska siffror</h3>
+      <table>
+        <tr><td>järn(II)jon</td><td class="f">Fe<sup>2+</sup></td><td>järn(III)jon</td><td class="f">Fe<sup>3+</sup></td></tr>
+        <tr><td>koppar(I)jon</td><td class="f">Cu<sup>+</sup></td><td>koppar(II)jon</td><td class="f">Cu<sup>2+</sup></td></tr>
+        <tr><td>tenn(II)jon</td><td class="f">Sn<sup>2+</sup></td><td>tenn(IV)jon</td><td class="f">Sn<sup>4+</sup></td></tr>
+        <tr><td>bly(II)jon</td><td class="f">Pb<sup>2+</sup></td><td>mangan(II)jon</td><td class="f">Mn<sup>2+</sup></td></tr>
+        <tr><td>krom(III)jon</td><td class="f">Cr<sup>3+</sup></td><td>silverjon</td><td class="f">Ag<sup>+</sup></td></tr>
+      </table>
+      <div class="note">Romersk siffra = jonens laddning. Oxidationstal i en sammansatt jon räknas ut: i MnO<sub>4</sub><sup>−</sup> har O −II ⇒ Mn + 4(−2) = −1 ⇒ Mn = +VII.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Bygga saltformler ur periodiska systemet</summary>
+    <div class="inner">
+      <ul>
+        <li>Slå upp gruppen → laddningen. Grupp 1 → +, grupp 2 → 2+, grupp 13 → 3+, grupp 16 → 2−, grupp 17 → −.</li>
+        <li>Sätt så många joner att totala laddningen blir <b>noll</b>.</li>
+        <li>Flera flersatomiga joner sätts inom parentes: Ca(NO<sub>3</sub>)<sub>2</sub>.</li>
+        <li>Förkorta alltid till minsta heltalsförhållande: Ca<sup>2+</sup> + O<sup>2−</sup> → CaO, inte Ca<sub>2</sub>O<sub>2</sub>.</li>
+      </ul>
+      <table>
+        <tr><th>Namn</th><th>Joner</th><th>Formel</th></tr>
+        <tr><td>magnesiumklorid</td><td class="f">Mg<sup>2+</sup>, Cl<sup>−</sup></td><td class="f">MgCl<sub>2</sub></td></tr>
+        <tr><td>aluminiumoxid</td><td class="f">Al<sup>3+</sup>, O<sup>2−</sup></td><td class="f">Al<sub>2</sub>O<sub>3</sub></td></tr>
+        <tr><td>kalciumnitrat</td><td class="f">Ca<sup>2+</sup>, NO<sub>3</sub><sup>−</sup></td><td class="f">Ca(NO<sub>3</sub>)<sub>2</sub></td></tr>
+        <tr><td>ammoniumsulfat</td><td class="f">NH<sub>4</sub><sup>+</sup>, SO<sub>4</sub><sup>2−</sup></td><td class="f">(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub></td></tr>
+        <tr><td>järn(III)sulfat</td><td class="f">Fe<sup>3+</sup>, SO<sub>4</sub><sup>2−</sup></td><td class="f">Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub></td></tr>
+        <tr><td>kalciumfosfat</td><td class="f">Ca<sup>2+</sup>, PO<sub>4</sub><sup>3−</sup></td><td class="f">Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub></td></tr>
+        <tr><td>magnesiumnitrid</td><td class="f">Mg<sup>2+</sup>, N<sup>3−</sup></td><td class="f">Mg<sub>3</sub>N<sub>2</sub></td></tr>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Molekylstrukturer (VSEPR)</summary>
+    <div class="inner">
+      <p>Räkna <b>elektrondomäner</b> runt centralatomen (bindningar + fria elektronpar). En dubbelbindning räknas som en domän.</p>
+      <table>
+        <tr><th>Domäner</th><th>Grundform</th><th>Vinkel</th><th>Hybrid.</th></tr>
+        <tr><td>2</td><td>linjär</td><td>180°</td><td>sp</td></tr>
+        <tr><td>3</td><td>trigonal plan</td><td>120°</td><td>sp²</td></tr>
+        <tr><td>4</td><td>tetraedrisk</td><td>109,5°</td><td>sp³</td></tr>
+        <tr><td>5</td><td>trigonal bipyramid</td><td>90°/120°</td><td>sp³d</td></tr>
+        <tr><td>6</td><td>oktaedrisk</td><td>90°</td><td>sp³d²</td></tr>
+      </table>
+      <div class="note">Fria elektronpar tar mer plats och trycker ihop vinkeln: CH<sub>4</sub> 109,5° → NH<sub>3</sub> 107° → H<sub>2</sub>O 104,5°.</div>
+      <table>
+        <tr><th>Molekyl</th><th>Geometri</th></tr>
+        <tr><td class="f">H<sub>2</sub>O</td><td>böjd, ~104,5°, sp³, 2 fria par</td></tr>
+        <tr><td class="f">NH<sub>3</sub></td><td>trigonal pyramid, ~107°, sp³, 1 fritt par</td></tr>
+        <tr><td class="f">CH<sub>4</sub></td><td>tetraedrisk, 109,5°, sp³</td></tr>
+        <tr><td class="f">CO<sub>2</sub></td><td>linjär, 180°, sp</td></tr>
+        <tr><td class="f">SO<sub>2</sub></td><td>böjd, ~119°, sp², 1 fritt par</td></tr>
+        <tr><td class="f">BF<sub>3</sub></td><td>trigonal plan, 120°, sp²</td></tr>
+        <tr><td class="f">NO<sub>3</sub><sup>−</sup></td><td>trigonal plan, 120°, sp², resonans</td></tr>
+        <tr><td class="f">CO<sub>3</sub><sup>2−</sup></td><td>trigonal plan, 120°, sp², resonans</td></tr>
+        <tr><td class="f">SO<sub>4</sub><sup>2−</sup></td><td>tetraedrisk, sp³</td></tr>
+        <tr><td class="f">PO<sub>4</sub><sup>3−</sup></td><td>tetraedrisk, sp³</td></tr>
+        <tr><td class="f">NH<sub>4</sub><sup>+</sup></td><td>tetraedrisk, 109,5°, sp³</td></tr>
+        <tr><td class="f">H<sub>3</sub>O<sup>+</sup></td><td>trigonal pyramid, sp³, 1 fritt par</td></tr>
+        <tr><td class="f">O<sub>3</sub></td><td>böjd, sp², resonans</td></tr>
+        <tr><td class="f">HCN</td><td>linjär, 180°, sp</td></tr>
+        <tr><td class="f">C<sub>2</sub>H<sub>4</sub></td><td>plan, 120°, sp² (dubbelbindning)</td></tr>
+        <tr><td class="f">C<sub>2</sub>H<sub>2</sub></td><td>linjär, sp (trippelbindning)</td></tr>
+        <tr><td class="f">PCl<sub>5</sub></td><td>trigonal bipyramid, sp³d</td></tr>
+        <tr><td class="f">SF<sub>6</sub></td><td>oktaedrisk, 90°, sp³d²</td></tr>
+        <tr><td class="f">CH<sub>3</sub>COOH</td><td>sp³ på CH<sub>3</sub>-kolet, sp² (~120°) på karboxylkolet</td></tr>
+      </table>
+      <p><b>σ och π:</b> enkelbindning = 1 σ. Dubbelbindning = 1 σ + 1 π. Trippelbindning = 1 σ + 2 π.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Energinivåer och elektronkonfiguration</summary>
+    <div class="inner">
+      <p><b>Fyllnadsordning:</b></p>
+      <p class="chem" style="font-size:18px">1s &lt; 2s &lt; 2p &lt; 3s &lt; 3p &lt; <b>4s &lt; 3d</b> &lt; 4p</p>
+      <div class="note"><b>Madelungs regel:</b> lägst <i>n</i> + <i>l</i> fylls först. Vid lika summa vinner lägst <i>n</i>.<br>
+      4s: n+l = 4+0 = <b>4</b> · 3d: n+l = 3+2 = <b>5</b> ⇒ 4s fylls först.</div>
+      <table>
+        <tr><th>Underskal</th><th>Orbitaler</th><th>Max elektroner</th></tr>
+        <tr><td>s</td><td>1</td><td>2</td></tr>
+        <tr><td>p</td><td>3</td><td>6</td></tr>
+        <tr><td>d</td><td>5</td><td>10</td></tr>
+        <tr><td>f</td><td>7</td><td>14</td></tr>
+      </table>
+      <h3>Exempel</h3>
+      <table>
+        <tr><td>K (19)</td><td class="f">[Ar]4s¹</td></tr>
+        <tr><td>Ca (20)</td><td class="f">[Ar]4s²</td></tr>
+        <tr><td>Sc (21)</td><td class="f">[Ar]3d¹4s²</td></tr>
+        <tr><td>Cr (24)</td><td class="f">[Ar]3d⁵4s¹ (undantag)</td></tr>
+        <tr><td>Fe (26)</td><td class="f">[Ar]3d⁶4s²</td></tr>
+        <tr><td>Cu (29)</td><td class="f">[Ar]3d¹⁰4s¹ (undantag)</td></tr>
+        <tr><td>Zn (30)</td><td class="f">[Ar]3d¹⁰4s²</td></tr>
+        <tr><td>Fe²⁺</td><td class="f">[Ar]3d⁶</td></tr>
+        <tr><td>Fe³⁺</td><td class="f">[Ar]3d⁵</td></tr>
+      </table>
+      <div class="note">Halv- och helfyllt d-skal är extra stabilt → Cr och Cu "lånar" en elektron från 4s.<br>
+      Vid <b>jonisering töms 4s först</b>, trots att den fylldes först.</div>
+      <p><b>Regler:</b> Aufbau (lägsta energi först) · Pauli (max 2 e⁻ per orbital, motsatt spinn) · Hund (en elektron i varje orbital i ett underskal innan de paras ihop).</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Kvanttal</summary>
+    <div class="inner">
+      <table>
+        <tr><th>Kvanttal</th><th>Värden</th><th>Betydelse</th></tr>
+        <tr><td><b>n</b><br>huvud-</td><td>1, 2, 3, …</td><td>skal, storlek och energi</td></tr>
+        <tr><td><b>l</b><br>bi-/azimutalt</td><td>0 … n−1</td><td>orbitalens form<br>0=s, 1=p, 2=d, 3=f</td></tr>
+        <tr><td><b>m<sub>l</sub></b><br>magnetiskt</td><td>−l … 0 … +l<br>(2l+1 st)</td><td>orbitalens riktning</td></tr>
+        <tr><td><b>m<sub>s</sub></b><br>spinn</td><td>+½ eller −½</td><td>elektronens spinn</td></tr>
+      </table>
+      <table>
+        <tr><th>Skal</th><th>Underskal</th><th>Orbitaler (n²)</th><th>e⁻ (2n²)</th></tr>
+        <tr><td>n = 1</td><td>1s</td><td>1</td><td>2</td></tr>
+        <tr><td>n = 2</td><td>2s, 2p</td><td>4</td><td>8</td></tr>
+        <tr><td>n = 3</td><td>3s, 3p, 3d</td><td>9</td><td>18</td></tr>
+        <tr><td>n = 4</td><td>4s, 4p, 4d, 4f</td><td>16</td><td>32</td></tr>
+      </table>
+      <div class="note">Otillåtna kombinationer: l = n (l måste vara ≤ n−1), m<sub>l</sub> större än l, t.ex. finns ingen 2d-orbital och ingen 1p-orbital.</div>
+      <p><b>Paulis uteslutningsprincip:</b> två elektroner i samma atom kan aldrig ha samma uppsättning av alla fyra kvanttalen.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Tre formler du måste kunna utantill</summary>
+    <div class="inner">
+      <h3>1. Bindningsordning</h3>
+      <div class="note" style="font-size:17px">BO = (antal e⁻ i bindande MO − antal e⁻ i antibindande MO) / 2</div>
+      <p>Ur Lewisstruktur: antalet bindningar mellan två atomer. Vid resonans tas medelvärdet, t.ex. NO<sub>3</sub><sup>−</sup>: 4 bindningar / 3 bindningslägen = 1,33.<br>
+      Högre bindningsordning ⇒ kortare och starkare bindning. BO = 0 ⇒ molekylen finns inte.</p>
+
+      <h3>2. Formell laddning</h3>
+      <div class="note" style="font-size:17px">FL = V − N − B/2</div>
+      <p><b>V</b> = valenselektroner hos den fria atomen (gruppnumret)<br>
+      <b>N</b> = antal icke-bindande (ensamma) elektroner<br>
+      <b>B</b> = antal bindande elektroner ⇒ B/2 = antal bindningar</p>
+      <p>Exempel N i NH<sub>4</sub><sup>+</sup>: 5 − 0 − 8/2 = <b>+1</b>. Summan av alla formella laddningar = molekylens/jonens totala laddning. Bäst Lewisstruktur = den med formella laddningar närmast noll.</p>
+
+      <h3>3. Utbyte</h3>
+      <div class="note" style="font-size:17px">utbyte (%) = (verkligt utbyte / teoretiskt utbyte) × 100</div>
+      <p>Teoretiskt utbyte räknas alltid från den <b>begränsande reaktanten</b>. Massa och substansmängd måste vara i samma enhet i täljare och nämnare.</p>
+    </div>
+  </details>
+
+  </div><!-- /fakta -->
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Formatting ---------- */
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+function fmt(s){
+  s = esc(s);
+  s = s.replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>');
+  s = s.replace(/\^([0-9]*[+\-−]?)/g, function(m,g){ return '<sup>'+g.replace(/-/g,'−')+'</sup>'; });
+  s = s.replace(/([A-Za-z\)])([0-9]+)/g, function(m,a,b){ return a+'<sub>'+b+'</sub>'; });
+  return s;
+}
+
+/* ---------- Answer checking ---------- */
+var SUB='₀₁₂₃₄₅₆₇₈₉', SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function norm(s){
+  s = String(s).toLowerCase();
+  s = s.replace(/[₀-₉]/g,function(c){return String(SUB.indexOf(c));});
+  s = s.replace(/[⁰-⁹]/g,function(c){return String(SUP.indexOf(c));});
+  s = s.replace(/⁻/g,'-').replace(/⁺/g,'+');
+  s = s.replace(/[−–—]/g,'-');
+  s = s.replace(/[\s^_·,]/g,'');
+  s = s.replace(/([+\-])([0-9]+)$/,'$2$1');   // "so4-2" -> "so42-"
+  return s;
+}
+function matches(input, card){
+  var list = [card.a].concat(card.alt||[]);
+  var v = norm(input);
+  for (var i=0;i<list.length;i++){ if (norm(list[i])===v) return true; }
+  return false;
+}
+
+/* ---------- Categories ---------- */
+var CATS = [
+  {id:'grund', n:'Grundämnen'},
+  {id:'mol',   n:'Molekyler & syror'},
+  {id:'grupp', n:'Grupper'},
+  {id:'jon',   n:'Joner'},
+  {id:'saltf', n:'Saltformler'},
+  {id:'struk', n:'Strukturer'},
+  {id:'energi',n:'Energinivåer'},
+  {id:'kvant', n:'Kvanttal'},
+  {id:'form',  n:'Formler utantill'}
+];
+
+/* ---------- Cards ---------- */
+/* typed:false = kan inte skrivas in exakt, visas bara i Kort och Flerval */
+var CARDS = [];
+function add(c,q,a,opts){ var o=opts||{}; CARDS.push({c:c,q:q,a:a,alt:o.alt||[],typed:o.typed!==false,hint:o.hint||''}); }
+
+/* Grundämnen */
+[['väte','H'],['helium','He'],['litium','Li'],['beryllium','Be'],['bor','B'],['kol','C'],
+ ['kväve','N'],['syre','O'],['fluor','F'],['neon','Ne'],['natrium','Na'],['magnesium','Mg'],
+ ['aluminium','Al'],['kisel','Si'],['fosfor','P'],['svavel','S'],['klor','Cl'],['argon','Ar'],
+ ['kalium','K'],['kalcium','Ca'],['krom','Cr'],['mangan','Mn'],['järn','Fe'],['kobolt','Co'],
+ ['nickel','Ni'],['koppar','Cu'],['zink','Zn'],['brom','Br'],['silver','Ag'],['tenn','Sn'],
+ ['jod','I'],['barium','Ba'],['guld','Au'],['kvicksilver','Hg'],['bly','Pb'],['titan','Ti'],
+ ['strontium','Sr'],['cesium','Cs'],['rubidium','Rb'],['krypton','Kr'],['xenon','Xe'],['radon','Rn']
+].forEach(function(p){ add('grund','Beteckning för '+p[0]+'?', p[1]); });
+
+/* Molekyler, syror, baser */
+[['vatten','H2O'],['vätgas','H2'],['kvävgas','N2'],['syrgas','O2'],['klorgas','Cl2'],
+ ['ozon','O3'],['koldioxid','CO2'],['kolmonoxid','CO'],['metan','CH4'],['ammoniak','NH3'],
+ ['väteperoxid','H2O2'],['svaveldioxid','SO2'],['etanol','C2H5OH',['CH3CH2OH','C2H6O']],
+ ['salpetersyra','HNO3'],['saltsyra','HCl'],['väteklorid','HCl'],['svavelsyra','H2SO4'],
+ ['kolsyra','H2CO3'],['ättiksyra','CH3COOH',['C2H4O2','CH3CO2H']],['fosforsyra','H3PO4'],
+ ['svavelsyrlighet','H2SO3'],['salpetersyrlighet','HNO2'],['fluorvätesyra','HF'],
+ ['natriumhydroxid','NaOH'],['kaliumhydroxid','KOH'],['kalciumhydroxid','Ca(OH)2']
+].forEach(function(p){ add('mol','Formel för '+p[0]+'?', p[1], {alt:p[2]||[]}); });
+
+add('mol','Vilka två av "måste-syrorna" är svaga syror?','Kolsyra H2CO3 och ättiksyra CH3COOH (HNO3, HCl och H2SO4 är starka)',{typed:false});
+add('mol','Vilken jon bildas när svavelsyra avger en proton?','HSO4^- (vätesulfat)',{typed:false});
+
+/* Grupper */
+add('grupp','Vilka är alkalimetallerna (grupp 1)?','Li, Na, K, Rb, Cs, Fr',{typed:false});
+add('grupp','Vilka är de alkaliska jordartsmetallerna (grupp 2)?','Be, Mg, Ca, Sr, Ba, Ra',{typed:false});
+add('grupp','Vilka är halogenerna (grupp 17)?','F, Cl, Br, I, At',{typed:false});
+add('grupp','Vilka är ädelgaserna (grupp 18)?','He, Ne, Ar, Kr, Xe, Rn',{typed:false});
+add('grupp','Vilken laddning får joner av grupp 1?','+1 (t.ex. Na^+)',{typed:false});
+add('grupp','Vilken laddning får joner av grupp 2?','2+ (t.ex. Mg^2+)',{typed:false});
+add('grupp','Vilken laddning får joner av grupp 17?','-1, halogenidjoner (t.ex. Cl^-)',{typed:false});
+add('grupp','Vilken laddning får joner av grupp 16?','2- (t.ex. O^2-, S^2-)',{typed:false});
+add('grupp','Varför blir magnesiumklorid MgCl2 och inte MgCl?','Mg är grupp 2 → Mg^2+, Cl är grupp 17 → Cl^-. Två Cl^- krävs för att laddningen ska bli noll.',{typed:false});
+add('grupp','Vilka grundämnen förekommer som tvåatomiga molekyler?','H2, N2, O2, F2, Cl2, Br2, I2',{typed:false});
+add('grupp','Är väte en alkalimetall?','Nej. H står i grupp 1 men är en icke-metall.',{typed:false});
+add('grupp','Vad kännetecknar ädelgaser kemiskt?','Fullt yttre skal (oktett) → mycket reaktionströga, bildar normalt inga joner',{typed:false});
+
+/* Joner */
+[['litiumjon','Li^+'],['natriumjon','Na^+'],['kaliumjon','K^+'],['rubidiumjon','Rb^+'],['cesiumjon','Cs^+'],
+ ['berylliumjon','Be^2+'],['magnesiumjon','Mg^2+'],['kalciumjon','Ca^2+'],['strontiumjon','Sr^2+'],['bariumjon','Ba^2+'],
+ ['fluoridjon','F^-'],['kloridjon','Cl^-'],['bromidjon','Br^-'],['jodidjon','I^-'],
+ ['oxidjon','O^2-'],['sulfidjon','S^2-'],['nitridjon','N^3-'],
+ ['nitrat','NO3^-'],['nitrit','NO2^-'],['sulfat','SO4^2-'],['sulfit','SO3^2-'],
+ ['karbonat','CO3^2-'],['fosfat','PO4^3-'],['hydroxid','OH^-'],['permanganat','MnO4^-'],
+ ['oxonium','H3O^+'],['ammonium','NH4^+'],
+ ['vätesulfat','HSO4^-'],['vätesulfit','HSO3^-'],['vätekarbonat','HCO3^-'],
+ ['vätefosfat','HPO4^2-'],['divätefosfat','H2PO4^-'],
+ ['järn(II)jon','Fe^2+'],['järn(III)jon','Fe^3+'],['koppar(I)jon','Cu^+'],['koppar(II)jon','Cu^2+'],
+ ['tenn(II)jon','Sn^2+'],['tenn(IV)jon','Sn^4+'],['bly(II)jon','Pb^2+'],['mangan(II)jon','Mn^2+'],
+ ['krom(III)jon','Cr^3+'],['silverjon','Ag^+'],['zinkjon','Zn^2+']
+].forEach(function(p){ add('jon','Formel för '+p[0]+'?', p[1]); });
+
+add('jon','Vad heter jonen MnO4^-?','Permanganatjon',{typed:false});
+add('jon','Vad heter jonen HCO3^-?','Vätekarbonatjon (bikarbonat)',{typed:false});
+add('jon','Vad heter jonen H3O^+?','Oxoniumjon',{typed:false});
+add('jon','Vilket oxidationstal har Mn i MnO4^-?','+VII (eftersom 4 x (-II) = -8 och totalladdningen är -1)',{typed:false});
+add('jon','Vilket oxidationstal har S i SO4^2-?','+VI',{typed:false});
+add('jon','Skillnad mellan sulfat och sulfit?','Sulfat SO4^2- har fyra syre, sulfit SO3^2- har tre. Ändelsen -it = ett syre mindre.',{typed:false});
+add('jon','Skillnad mellan nitrat och nitrit?','Nitrat NO3^-, nitrit NO2^-',{typed:false});
+
+/* Saltformler */
+[['natriumklorid','NaCl'],['magnesiumklorid','MgCl2'],['kalciumklorid','CaCl2'],
+ ['aluminiumoxid','Al2O3'],['natriumoxid','Na2O'],['magnesiumoxid','MgO'],
+ ['kaliumsulfat','K2SO4'],['kalciumnitrat','Ca(NO3)2'],['ammoniumsulfat','(NH4)2SO4'],
+ ['järn(III)sulfat','Fe2(SO4)3'],['järn(II)klorid','FeCl2'],['järn(III)klorid','FeCl3'],
+ ['kalciumfosfat','Ca3(PO4)2'],['natriumvätekarbonat','NaHCO3'],['aluminiumhydroxid','Al(OH)3'],
+ ['magnesiumnitrid','Mg3N2'],['kaliumpermanganat','KMnO4'],['bariumsulfat','BaSO4'],
+ ['kalciumkarbonat','CaCO3'],['ammoniumnitrat','NH4NO3'],['natriumfosfat','Na3PO4'],
+ ['koppar(II)sulfat','CuSO4'],['zinkklorid','ZnCl2'],['natriumsulfid','Na2S']
+].forEach(function(p){ add('saltf','Formel för '+p[0]+'?', p[1]); });
+
+/* Strukturer */
+[['H2O','Böjd, ~104,5°, sp³, 2 fria elektronpar'],
+ ['NH3','Trigonal pyramid, ~107°, sp³, 1 fritt elektronpar'],
+ ['CH4','Tetraedrisk, 109,5°, sp³'],
+ ['CO2','Linjär, 180°, sp'],
+ ['SO2','Böjd, ~119°, sp², 1 fritt elektronpar'],
+ ['BF3','Trigonal plan, 120°, sp²'],
+ ['NO3^-','Trigonal plan, 120°, sp², resonans'],
+ ['CO3^2-','Trigonal plan, 120°, sp², resonans'],
+ ['SO4^2-','Tetraedrisk, sp³'],
+ ['PO4^3-','Tetraedrisk, sp³'],
+ ['NH4^+','Tetraedrisk, 109,5°, sp³'],
+ ['H3O^+','Trigonal pyramid, sp³, 1 fritt elektronpar'],
+ ['O3','Böjd, sp², resonans'],
+ ['HCN','Linjär, 180°, sp'],
+ ['C2H4','Plan, 120°, sp² kring dubbelbindningen'],
+ ['C2H2','Linjär, 180°, sp, trippelbindning'],
+ ['PCl5','Trigonal bipyramid, sp³d'],
+ ['SF6','Oktaedrisk, 90°, sp³d²']
+].forEach(function(p){ add('struk','Vilken geometri har '+p[0]+'?', p[1], {typed:false}); });
+
+add('struk','Hur räknar man ut geometrin med VSEPR?','Räkna elektrondomäner runt centralatomen (bindningar + fria par). En dubbel- eller trippelbindning räknas som EN domän.',{typed:false});
+add('struk','2 elektrondomäner ger vilken form?','Linjär, 180°, sp',{typed:false});
+add('struk','3 elektrondomäner ger vilken form?','Trigonal plan, 120°, sp²',{typed:false});
+add('struk','4 elektrondomäner ger vilken form?','Tetraedrisk, 109,5°, sp³',{typed:false});
+add('struk','Varför är vinkeln mindre i H2O än i CH4?','Fria elektronpar tar större plats än bindningar och trycker ihop vinkeln: 109,5° → 107° → 104,5°',{typed:false});
+add('struk','Hur många σ- och π-bindningar har en dubbelbindning?','1 σ och 1 π',{typed:false});
+add('struk','Hur många σ- och π-bindningar har en trippelbindning?','1 σ och 2 π',{typed:false});
+
+/* Energinivåer */
+add('energi','Skriv fyllnadsordningen upp till och med 3d','1s, 2s, 2p, 3s, 3p, 4s, 3d',{typed:false});
+add('energi','Vilken fylls först, 4s eller 3d?','4s. Madelung: n+l = 4 för 4s men 5 för 3d.',{typed:false});
+add('energi','Vad säger Madelungs regel?','Lägst n+l fylls först; vid lika summa fylls den med lägst n först.',{typed:false});
+add('energi','Vilket underskal töms först vid jonisering av en övergångsmetall?','4s töms före 3d, trots att 4s fylldes först',{typed:false});
+add('energi','Hur många elektroner ryms i s, p, d respektive f?','s = 2, p = 6, d = 10, f = 14',{typed:false});
+add('energi','Elektronkonfiguration för K (Z = 19)?','[Ar]4s¹',{typed:false});
+add('energi','Elektronkonfiguration för Ca (Z = 20)?','[Ar]4s²',{typed:false});
+add('energi','Elektronkonfiguration för Sc (Z = 21)?','[Ar]3d¹4s²',{typed:false});
+add('energi','Elektronkonfiguration för Cr (Z = 24)?','[Ar]3d⁵4s¹ – undantag, halvfyllt d är stabilt',{typed:false});
+add('energi','Elektronkonfiguration för Fe (Z = 26)?','[Ar]3d⁶4s²',{typed:false});
+add('energi','Elektronkonfiguration för Cu (Z = 29)?','[Ar]3d¹⁰4s¹ – undantag, helfyllt d är stabilt',{typed:false});
+add('energi','Elektronkonfiguration för Zn (Z = 30)?','[Ar]3d¹⁰4s²',{typed:false});
+add('energi','Elektronkonfiguration för Fe²⁺?','[Ar]3d⁶ (4s töms först)',{typed:false});
+add('energi','Elektronkonfiguration för Fe³⁺?','[Ar]3d⁵',{typed:false});
+add('energi','Vad säger Hunds regel?','Elektroner fyller ett underskal en och en med parallellt spinn innan de paras ihop',{typed:false});
+add('energi','Vad säger Aufbauprincipen?','Elektronerna fyller orbitalerna med lägst energi först',{typed:false});
+add('energi','Full konfiguration för Ca utan ädelgasnotation?','1s²2s²2p⁶3s²3p⁶4s²',{typed:false});
+
+/* Kvanttal */
+add('kvant','Vad anger huvudkvanttalet n?','Skalet – storlek och energi. n = 1, 2, 3, …',{typed:false});
+add('kvant','Vilka värden kan bikvanttalet l anta?','l = 0, 1, 2, …, n−1',{typed:false});
+add('kvant','Vilka orbitaler svarar l = 0, 1, 2, 3 mot?','0 = s, 1 = p, 2 = d, 3 = f',{typed:false});
+add('kvant','Vilka värden kan m_l anta?','Alla heltal från −l till +l, alltså 2l+1 stycken',{typed:false});
+add('kvant','Vilka värden kan m_s anta?','+½ eller −½',{typed:false});
+add('kvant','Hur många orbitaler finns i p-underskalet?','3 stycken (m_l = −1, 0, +1)',{typed:false});
+add('kvant','Hur många orbitaler finns i d-underskalet?','5 stycken (m_l = −2 … +2)',{typed:false});
+add('kvant','Hur många orbitaler finns i skalet n = 3?','9 stycken (n²): 3s, tre 3p, fem 3d',{typed:false});
+add('kvant','Hur många elektroner ryms i skalet n = 3?','18 stycken (2n²)',{typed:false});
+add('kvant','Hur många elektroner ryms i skalet n = 4?','32 stycken (2n²)',{typed:false});
+add('kvant','Vilka kvanttal beskriver 4s-orbitalen?','n = 4, l = 0, m_l = 0',{typed:false});
+add('kvant','Vilka kvanttal beskriver 3d-orbitalerna?','n = 3, l = 2, m_l = −2, −1, 0, 1, 2',{typed:false});
+add('kvant','Är n = 2, l = 2 en tillåten kombination?','Nej. l måste vara ≤ n−1, så för n = 2 gäller l = 0 eller 1. Det finns ingen 2d-orbital.',{typed:false});
+add('kvant','Är n = 3, l = 1, m_l = 2 tillåtet?','Nej. m_l måste ligga mellan −l och +l, alltså −1, 0 eller 1.',{typed:false});
+add('kvant','Vad säger Paulis uteslutningsprincip?','Två elektroner i samma atom kan aldrig ha samma uppsättning av alla fyra kvanttal',{typed:false});
+add('kvant','Hur många elektroner beskrivs av n = 2, l = 1?','6 stycken (2p-underskalet)',{typed:false});
+
+/* Formler utantill */
+add('form','Formel för bindningsordning (MO-teori)?','BO = (antal e⁻ i bindande orbitaler − antal e⁻ i antibindande orbitaler) / 2',{typed:false});
+add('form','Bindningsordning för O2 med 10 bindande och 6 antibindande elektroner?','(10 − 6)/2 = 2',{typed:false});
+add('form','Vad betyder bindningsordning 0?','Molekylen är inte stabil och existerar inte (t.ex. He2)',{typed:false});
+add('form','Bindningsordning i NO3^- (resonans)?','4 bindningar fördelade på 3 lägen → 4/3 ≈ 1,33',{typed:false});
+add('form','Hur påverkar hög bindningsordning bindningen?','Kortare och starkare bindning, högre bindningsenergi',{typed:false});
+add('form','Formel för formell laddning?','FL = V − N − B/2, dvs valenselektroner − ensamma elektroner − antal bindningar',{typed:false});
+add('form','Vad står V, N och B för i formell laddning?','V = valenselektroner hos fria atomen, N = icke-bindande elektroner, B = bindande elektroner',{typed:false});
+add('form','Formell laddning på N i NH4^+?','5 − 0 − 8/2 = +1',{typed:false});
+add('form','Formell laddning på O i H2O?','6 − 4 − 4/2 = 0',{typed:false});
+add('form','Vad ska summan av alla formella laddningar bli?','Lika med partikelns totala laddning (0 för en neutral molekyl)',{typed:false});
+add('form','Vilken Lewisstruktur är bäst enligt formella laddningar?','Den där de formella laddningarna ligger närmast noll, och negativ laddning sitter på det mest elektronegativa grundämnet',{typed:false});
+add('form','Formel för utbyte?','Utbyte (%) = (verkligt utbyte / teoretiskt utbyte) × 100',{typed:false});
+add('form','Vad räknas det teoretiska utbytet från?','Från den begränsande reaktanten',{typed:false});
+add('form','Verkligt utbyte 9,0 g, teoretiskt 12,0 g. Utbyte?','(9,0/12,0) × 100 = 75 %',{typed:false});
+
+/* ---------- Salt builder ---------- */
+var KAT = [
+  {n:'natrium',s:'Na',c:1},{n:'kalium',s:'K',c:1},{n:'litium',s:'Li',c:1},{n:'silver',s:'Ag',c:1},
+  {n:'magnesium',s:'Mg',c:2},{n:'kalcium',s:'Ca',c:2},{n:'barium',s:'Ba',c:2},{n:'zink',s:'Zn',c:2},
+  {n:'aluminium',s:'Al',c:3},{n:'järn(II)',s:'Fe',c:2},{n:'järn(III)',s:'Fe',c:3},
+  {n:'koppar(I)',s:'Cu',c:1},{n:'koppar(II)',s:'Cu',c:2},{n:'bly(II)',s:'Pb',c:2},
+  {n:'tenn(IV)',s:'Sn',c:4},{n:'ammonium',s:'NH4',c:1,p:true}
+];
+var ANJ = [
+  {n:'klorid',s:'Cl',c:1},{n:'bromid',s:'Br',c:1},{n:'jodid',s:'I',c:1},{n:'fluorid',s:'F',c:1},
+  {n:'oxid',s:'O',c:2},{n:'sulfid',s:'S',c:2},{n:'nitrid',s:'N',c:3},
+  {n:'hydroxid',s:'OH',c:1,p:true},{n:'nitrat',s:'NO3',c:1,p:true},{n:'nitrit',s:'NO2',c:1,p:true},
+  {n:'permanganat',s:'MnO4',c:1,p:true},{n:'vätekarbonat',s:'HCO3',c:1,p:true},
+  {n:'vätesulfat',s:'HSO4',c:1,p:true},{n:'sulfat',s:'SO4',c:2,p:true},
+  {n:'sulfit',s:'SO3',c:2,p:true},{n:'karbonat',s:'CO3',c:2,p:true},{n:'fosfat',s:'PO4',c:3,p:true}
+];
+function gcd(a,b){ return b?gcd(b,a%b):a; }
+function part(ion,count){
+  if (count===1) return ion.s;
+  return (ion.p ? '('+ion.s+')' : ion.s) + count;
+}
+function makeSalt(){
+  var k = KAT[Math.floor(Math.random()*KAT.length)];
+  var a = ANJ[Math.floor(Math.random()*ANJ.length)];
+  var g = gcd(k.c, a.c);
+  var nk = a.c/g, na = k.c/g;
+  return {
+    name: k.n + a.n,
+    a: part(k,nk) + part(a,na),
+    hint: k.s + '^' + (k.c===1?'+':k.c+'+') + ' och ' + a.s + '^' + (a.c===1?'-':a.c+'-')
+  };
+}
+
+/* ---------- State ---------- */
+var state = { mode:'kort', cat:'alla', deck:[], i:0, right:0, wrong:0, shown:false, answered:false, salt:null };
+var app = document.getElementById('app');
+var chips = document.getElementById('chips');
+var fakta = document.getElementById('fakta');
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function pool(){
+  var list = CARDS.filter(function(c){ return state.cat==='alla' || c.c===state.cat; });
+  if (state.mode==='skriv') list = list.filter(function(c){ return c.typed; });
+  return list;
+}
+function buildDeck(){
+  state.deck = shuffle(pool());
+  state.i = 0; state.right = 0; state.wrong = 0; state.shown = false; state.answered = false;
+}
+
+/* ---------- Chips ---------- */
+function renderChips(){
+  if (state.mode==='fakta' || state.mode==='salt'){ chips.hidden = true; return; }
+  chips.hidden = false;
+  chips.innerHTML = '';
+  var all = [{id:'alla',n:'Alla'}].concat(CATS);
+  all.forEach(function(c){
+    var b = document.createElement('button');
+    b.textContent = c.n;
+    b.setAttribute('aria-pressed', state.cat===c.id ? 'true':'false');
+    b.onclick = function(){ state.cat = c.id; buildDeck(); render(); };
+    chips.appendChild(b);
+  });
+}
+
+/* ---------- Render ---------- */
+function statusBar(){
+  var total = state.deck.length;
+  var pct = total ? Math.round(state.i/total*100) : 0;
+  return '<div class="status"><span>'+Math.min(state.i+1,total)+' / '+total+
+    ' &nbsp;·&nbsp; ✓ '+state.right+' &nbsp; ✗ '+state.wrong+'</span>'+
+    '<button id="reset">Börja om</button></div>'+
+    '<div class="bar"><span style="width:'+pct+'%"></span></div>';
+}
+function bindReset(){
+  var r = document.getElementById('reset');
+  if (r) r.onclick = function(){ buildDeck(); render(); };
+}
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(function(b){
+    b.setAttribute('aria-selected', b.dataset.mode===state.mode ? 'true':'false');
+  });
+  renderChips();
+  fakta.hidden = state.mode!=='fakta';
+  app.hidden = state.mode==='fakta';
+  if (state.mode==='fakta'){ app.innerHTML=''; return; }
+  if (state.mode==='salt') return renderSalt();
+  if (!state.deck.length){
+    app.innerHTML = '<div class="qcard"><p class="q">Inga kort här</p><p class="hint">Den här kategorin tränas bäst med Kort eller Flerval – svaren är meningar och går inte att skriva in exakt.</p></div>';
+    return;
+  }
+  if (state.i >= state.deck.length) return renderDone();
+  if (state.mode==='kort') return renderKort();
+  if (state.mode==='flerval') return renderFlerval();
+  if (state.mode==='skriv') return renderSkriv();
+}
+
+function renderDone(){
+  var tot = state.right + state.wrong;
+  var pct = tot ? Math.round(state.right/tot*100) : 0;
+  app.innerHTML = '<div class="qcard done"><h2>Klart!</h2>'+
+    '<p class="hint">'+state.right+' rätt av '+tot+' ('+pct+' %)</p>'+
+    '<button class="btn" id="again">Kör igen</button></div>';
+  document.getElementById('again').onclick = function(){ buildDeck(); render(); };
+}
+
+function renderKort(){
+  var c = state.deck[state.i];
+  var html = statusBar() + '<div class="qcard"><div class="label">'+catName(c.c)+'</div>'+
+    '<p class="q chem">'+fmt(c.q)+'</p>';
+  if (state.shown) html += '<p class="a chem">'+fmt(c.a)+'</p>';
+  html += '</div>';
+  if (!state.shown){
+    html += '<button class="btn" id="show">Visa svar</button>';
+  } else {
+    html += '<div class="row"><button class="btn bad" id="no">Kunde inte</button>'+
+            '<button class="btn good" id="yes">Kunde</button></div>';
+  }
+  app.innerHTML = html;
+  bindReset();
+  if (!state.shown){
+    document.getElementById('show').onclick = function(){ state.shown = true; render(); };
+  } else {
+    document.getElementById('yes').onclick = function(){ state.right++; next(); };
+    document.getElementById('no').onclick = function(){
+      state.wrong++;
+      state.deck.push(c);           // dyker upp igen i slutet
+      next();
+    };
+  }
+}
+function next(){ state.i++; state.shown = false; state.answered = false; render(); }
+
+function renderFlerval(){
+  var c = state.deck[state.i];
+  var same = CARDS.filter(function(x){ return x.c===c.c && norm(x.a)!==norm(c.a); });
+  if (same.length < 3) same = CARDS.filter(function(x){ return norm(x.a)!==norm(c.a); });
+  var wrongs = shuffle(same).slice(0,3).map(function(x){ return x.a; });
+  var opts = shuffle([c.a].concat(wrongs));
+  var html = statusBar() + '<div class="qcard"><div class="label">'+catName(c.c)+'</div>'+
+    '<p class="q chem">'+fmt(c.q)+'</p></div>';
+  opts.forEach(function(o,k){ html += '<button class="opt chem" data-i="'+k+'">'+fmt(o)+'</button>'; });
+  html += '<div id="after"></div>';
+  app.innerHTML = html;
+  bindReset();
+  var btns = app.querySelectorAll('.opt');
+  btns.forEach(function(b,k){
+    b.onclick = function(){
+      if (state.answered) return;
+      state.answered = true;
+      var correct = norm(opts[k])===norm(c.a);
+      btns.forEach(function(bb,kk){
+        bb.disabled = true;
+        if (norm(opts[kk])===norm(c.a)) bb.classList.add('correct');
+        else if (kk===k) bb.classList.add('wrong');
+      });
+      if (correct) state.right++; else { state.wrong++; state.deck.push(c); }
+      document.getElementById('after').innerHTML = '<button class="btn" id="nxt">Nästa</button>';
+      document.getElementById('nxt').onclick = next;
+      document.getElementById('nxt').focus();
+    };
+  });
+}
+
+function renderSkriv(){
+  var c = state.deck[state.i];
+  var html = statusBar() + '<div class="qcard"><div class="label">'+catName(c.c)+'</div>'+
+    '<p class="q chem">'+fmt(c.q)+'</p></div>'+
+    '<input type="text" id="inp" placeholder="Skriv formeln, t.ex. H2SO4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
+    '<div id="after"></div>'+
+    '<button class="btn" id="check">Kontrollera</button>'+
+    '<p class="hint">Siffror skrivs som vanliga tecken: H2O, SO4 2-, Ca(NO3)2</p>';
+  app.innerHTML = html;
+  bindReset();
+  var inp = document.getElementById('inp');
+  inp.focus();
+  function check(){
+    if (state.answered) { next(); return; }
+    state.answered = true;
+    var ok = matches(inp.value, c);
+    if (ok) state.right++; else { state.wrong++; state.deck.push(c); }
+    document.getElementById('after').innerHTML =
+      '<div class="verdict '+(ok?'ok':'no')+'">'+(ok?'Rätt!':'Fel. Rätt svar: <span class="chem">'+fmt(c.a)+'</span>')+'</div>';
+    inp.disabled = true;
+    var btn = document.getElementById('check');
+    btn.textContent = 'Nästa';
+    btn.focus();
+  }
+  document.getElementById('check').onclick = check;
+  inp.addEventListener('keydown', function(e){ if (e.key==='Enter') check(); });
+}
+
+function renderSalt(){
+  if (!state.salt) state.salt = makeSalt();
+  var s = state.salt;
+  var html = '<div class="status"><span>✓ '+state.right+' &nbsp; ✗ '+state.wrong+'</span>'+
+    '<button id="reset">Nollställ</button></div>'+
+    '<div class="qcard"><div class="label">Bygg saltformeln</div>'+
+    '<p class="q chem">'+fmt(s.name)+'</p></div>'+
+    '<input type="text" id="inp" placeholder="t.ex. Ca(NO3)2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
+    '<div id="after"></div>'+
+    '<button class="btn" id="check">Kontrollera</button>'+
+    '<p class="hint">Laddningarna ska ta ut varandra. Flera flersatomiga joner sätts inom parentes.</p>';
+  app.innerHTML = html;
+  document.getElementById('reset').onclick = function(){ state.right=0; state.wrong=0; state.salt=makeSalt(); state.answered=false; render(); };
+  var inp = document.getElementById('inp');
+  inp.focus();
+  function check(){
+    if (state.answered){ state.salt = makeSalt(); state.answered=false; render(); return; }
+    state.answered = true;
+    var ok = norm(inp.value)===norm(s.a);
+    if (ok) state.right++; else state.wrong++;
+    document.getElementById('after').innerHTML =
+      '<div class="verdict '+(ok?'ok':'no')+'">'+
+      (ok?'Rätt! ':'Fel. Rätt svar: <span class="chem">'+fmt(s.a)+'</span>. ')+
+      '<br><span class="chem">'+fmt(s.hint)+'</span></div>';
+    inp.disabled = true;
+    var btn = document.getElementById('check');
+    btn.textContent = 'Nästa';
+    btn.focus();
+  }
+  document.getElementById('check').onclick = check;
+  inp.addEventListener('keydown', function(e){ if (e.key==='Enter') check(); });
+}
+
+function catName(id){
+  for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i].n;
+  return '';
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick = function(){
+    state.mode = b.dataset.mode;
+    state.answered = false;
+    state.shown = false;
+    if (state.mode==='salt'){ state.salt = makeSalt(); state.right=0; state.wrong=0; }
+    else if (state.mode!=='fakta') buildDeck();
+    window.scrollTo(0,0);
+    render();
+  };
+});
+
+buildDeck();
+render();
+</script>
+</body>
+</html>
